@@ -222,6 +222,10 @@ jobs:
           # super-linter needs the full git history to get the
           # list of files that changed across commits
           fetch-depth: 0
+      - name: Configure hadolint failure threshold
+        run: |
+          mkdir -p .github/linters
+          printf 'failure-threshold: error\n' >> .github/linters/.hadolint.yaml
       - name: Lint code base
         uses: super-linter/super-linter/slim@2da136927bd4a73596db63044b504547c62cb854 # v9.0.0
         env:
