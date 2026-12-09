@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import zipfile
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
@@ -257,6 +258,31 @@ STATE_HANDLERS = {
 }
 
 
+def build_vulnerability_identifiers(vulnerability):
+    """Map vulnerability identifiers to the appropriate CSAF fields."""
+    vuln_id = vulnerability["vulnId"]
+
+    if not isinstance(vuln_id, str) or not vuln_id.strip():
+        raise ValueError("Invalid vulnerability identifier")
+
+    if re.fullmatch(r"CVE-[0-9]{4}-[0-9]{4,}", vuln_id):
+        return {"cve": vuln_id}
+
+    source = vulnerability.get("source")
+
+    if not isinstance(source, str) or not source.strip():
+        raise ValueError("Missing vulnerability identifier source")
+
+    return {
+        "ids": [
+            {
+                "system_name": source,
+                "text": vuln_id,
+            }
+        ]
+    }
+
+
 def build_vulnerability_entry(finding, analysis, cwe_catalog):
     component = finding["component"]
     vulnerability = finding["vulnerability"]
@@ -275,7 +301,7 @@ def build_vulnerability_entry(finding, analysis, cwe_catalog):
     )
 
     entry = {
-        "cve": vulnerability["vulnId"],
+        **build_vulnerability_identifiers(vulnerability),
         "notes": [
             {
                 "category": "description",
