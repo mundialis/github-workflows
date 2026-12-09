@@ -260,7 +260,7 @@ STATE_HANDLERS = {
 
 def build_vulnerability_identifiers(vulnerability):
     """Map vulnerability identifiers to the appropriate CSAF fields."""
-    vuln_id = vulnerability["vulnId"]
+    vuln_id = vulnerability.get("vulnId")
 
     if not isinstance(vuln_id, str) or not vuln_id.strip():
         raise ValueError("Invalid vulnerability identifier")
