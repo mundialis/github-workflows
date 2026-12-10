@@ -51,10 +51,6 @@ on:
         required: false
         type: boolean
         default: true
-      VALIDATE_JAVASCRIPT_STANDARD:
-        required: false
-        type: boolean
-        default: true
       VALIDATE_JSON:
         required: false
         type: boolean
@@ -244,7 +240,6 @@ jobs:
           VALIDATE_GITHUB_ACTIONS: "${{ inputs.VALIDATE_GITHUB_ACTIONS == true && true || '' }}"
           VALIDATE_HTML: "${{ inputs.VALIDATE_HTML == true && true || '' }}"
           VALIDATE_JAVASCRIPT_ES: "${{ inputs.VALIDATE_JAVASCRIPT_ES == true && true || '' }}"
-          VALIDATE_JAVASCRIPT_STANDARD: "${{ inputs.VALIDATE_JAVASCRIPT_STANDARD == true && true || '' }}"
           VALIDATE_JSON: "${{ inputs.VALIDATE_JSON == true && true || '' }}"
           VALIDATE_MARKDOWN: "${{ inputs.VALIDATE_MARKDOWN == true && true || '' }}"
           MARKDOWNLINT_DISABLE_RULES: "MD041"

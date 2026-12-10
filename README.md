@@ -1,39 +1,24 @@
-# workflows
+# Code quality setup for github repositories
 
-## (Python) Linting
+## Workflows
+
+### (Python) Linting
 
 The python3 linting workflow uses `black`, `flake8`, `pylint`, `ruff` and `super-linter` to check the
 code quality.
 
-You can use it e.g. like this:
+You can use it e.g. like this: [templates/workflows/linting.yml](https://github.com/mundialis/github-templates/blob/main/templates/workflows/linting.yml)
+
+with the `with` section e.g. like this:
 
 ```yaml
-name: Linting and code quality check
-
-on:
-  push:
-    branches:
-      - main
-      - develop
-  pull_request:
-
-jobs:
-  lint:
-    uses: mundialis/github-workflows/.github/workflows/linting.yml@main
     with:
       pylint-version: '2.17.4'
-      VALIDATE_JAVASCRIPT_STANDARD: false
+      VALIDATE_JAVASCRIPT_ES: false
       BASH_SEVERITY: 'warning'
-    # the workflow requires permissions that need to be granted by the parent job:
-    permissions:
-      contents: read
-      packages: read
-      # To report GitHub Actions status checks
-      statuses: write
-
 ```
 
-or use e.g. `      pylint-version: ''` to skip checks with pylint. (If one of
+or use e.g. `pylint-version: ''` to skip checks with pylint. (If one of
 the versions is set to an empty string the code quality check will be skipped.)
 
 Examples how `flake8`, `pylint`, `markdownlint`, `shellcheck` and `ruff` can be
@@ -49,9 +34,6 @@ To exclude files (files, folders or patterns) to be linted with super linter com
 add them to the `linting.yml` in the repo where the workflow is used, e.g.:
 
 ```yaml
-jobs:
-  lint:
-    uses: mundialis/github-workflows/.github/workflows/linting.yml@main
     with:
       SUPER_LINTER_FILTER_REGEX_EXCLUDE: ".*processing/templates/template_MAIN_loop.json"
 ```
@@ -64,91 +46,44 @@ Always prefer to exlude more specific rules instead of a whole file
 as explained in the [linting-config-example](https://github.com/mundialis/github-workflows/tree/main/linting-config-examples#superlinter)
 
 
-### (Python) Linting - reviewdog
+#### (Python) Linting - Post PR
 
 For `ruff` and `black` linting, another workflow can propose suggestions to a pull request.
-For this the additional file `post-pr-reviews.yml` has to be created e.g. like this:
+For this the additional file `post-pr-reviews.yml` has to be created e.g. like this example:
 
-```yaml
-name: Post PR code suggestions
-
-on:
-  workflow_run:
-    workflows: ["Linting and code quality check"]
-    types:
-      - completed
-
-jobs:
-  post-pr-reviews:
-    uses: mundialis/github-workflows/.github/workflows/post-pr-reviews.yml@main
-    # the workflow requires permissions that need to be granted by the parent job:
-    permissions:
-      pull-requests: write
-```
+[templates/workflows/post-pr-reviews.yml](https://github.com/mundialis/github-templates/blob/main/templates/workflows/post-pr-reviews.yml)
 
 It needs to be in the `main` branch to become active.
 Code suggestions are only made for ruff and black if they are fixable by these tools.
 Also suggestions can only be added near to lines changed in the PR.
 
 
-## GRASS GIS addon tests
+### GRASS GIS addon tests
 
 The GRASS GIS addon tests can be added to a repo with one GRASS GIS test.
 
 The workflow downloads the NC sample location if the workflow is configured using `with`
 `NC_TEST_DATA: 'NC'`.
 
-You can use it e.g. like this:
+You can use it like seen in this example:
 
-```yaml
-name: Run tests for GRASS GIS addons
-on:
-  push:
-    branches: [ main ]
-  pull_request:
-    # The branches below must be a subset of the branches above
-    branches: [ main ]
+[templates/workflows/grass-test.yml](https://github.com/mundialis/github-templates/blob/main/templates/workflows/grass-test.yml)
 
-# the workflow does not require permissions, but to avoid a code security warning this should be explicitly defined:
-permissions: {}
 
-jobs:
-  tests:
-    uses: mundialis/github-workflows/.github/workflows/grass-tests.yml@main
-    # set NC_TEST_DATA to 'NC' for using NC GRASS GIS sample location
-    # with:
-    #   NC_TEST_DATA: 'NC'
-```
-
-## GRASS GIS addon manual
+### GRASS GIS addon manual
 
 The GRASS GIS addon (and multi addon) manual workflow can be added to a repo
 with a GRASS GIS addon inside to create the addon manual and pubish the manual
 to GitHub Pages.
 
-You can use it e.g. like this:
-
-```yaml
-on:
-  push:
-    branches: [ main ]
-
-jobs:
-  grass-manual:
-    uses: mundialis/github-workflows/.github/workflows/grass-manual.yml@main
-    # the workflow requires permissions that need to be granted by the parent job:
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-```
+You can use it e.g. like this: [workflows/grass-manual.yml](https://github.com/mundialis/github-templates/blob/main/templates/workflows/grass-manual.yml)
 
 Attention: you have to activate GitHub Pages for the repository (see
-[here](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#publishing-from-a-branch))
+[documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#publishing-from-a-branch))
 
 After the GitHub Page is created you can go to the repo and click on the Settings next to "About" and check there "Use your GitHub Pages website". The GitHub Pages will appear under the description of the repo.
 
-## Python Publishing
+### Python Publishing
 
 The python publish workflow creates a wheel and uploads it to release assets.
 Also the python package is published on PyPI or test PyPI.
@@ -156,18 +91,11 @@ Also the python package is published on PyPI or test PyPI.
 To use this workflow in the repo the **secrets** `TEST_PYPI_API_TOKEN` or
 `PYPI_API_TOKEN` have to be set. Additional, you have to check under `Settings > Actions > General > Workflow permissions` the `Read and write permissions`.
 
-For publishing on test PyPI use e.g.:
+For publishing on PyPI use a worflow like this: [workflows/python-publish.yml](https://github.com/mundialis/github-templates/blob/main/templates/workflows/python-publish.yml).
+
+For publishing on test PyPI (initial setup only!!) only add `with` section and change secret name:
 
 ```yaml
-name: Upload Python Package to test PyPI
-
-on:
-  release:
-    types: [published]
-
-permissions:
-  contents: write
-
 jobs:
   publish-python:
     uses: mundialis/github-workflows/.github/workflows/python-publish.yml@main
@@ -177,60 +105,16 @@ jobs:
       PYPI_PASSWORD: ${{ secrets.TEST_PYPI_API_TOKEN }}
 ```
 
-For publishing on PyPI use e.g.:
-
-```yaml
-name: Upload Python Package to PyPI
-
-on:
-  release:
-    types: [published]
-
-permissions:
-  contents: write
-
-jobs:
-  publish-python:
-    uses: mundialis/github-workflows/.github/workflows/python-publish.yml@main
-    secrets:
-      PYPI_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
-```
-## CodeQL Code Scan
+### CodeQL Code Scan
 
 The CodeQL Code Scan scans the codebase for vulnerabilities. Supported
 languages are python, C and github workflow files.
 The vulnerability results are uploaded to GitHub Code Scanning at category "/language:${{matrix.language}}".
 
-You can use it e.g. like this:
+You can use it e.g. like this: [templates/workflows/codeql.yml](https://github.com/mundialis/github-templates/blob/main/templates/workflows/codeql.yml)
 
-```yaml
-name: CodeQL Code Scan
 
-on:
-  push:
-    branches: [ "main" ]
-  schedule:
-    # Check every Monday at 04:36
-    - cron: "36 04 * * 1"
-
-jobs:
-  codeql:
-    uses: mundialis/github-workflows/.github/workflows/codeql.yml@main
-    # the workflow requires permissions that need to be granted by the parent job:
-    permissions:
-      # required for all workflows
-      security-events: write
-
-      # required to fetch internal or private CodeQL packs
-      packages: read
-
-      # only required for workflows in private repositories
-      actions: read
-      contents: read
-
-```
-
-## SBOM Vulnerability Scan
+### SBOM Vulnerability Scan
 
 The SBOM vulnerability scan workflow generates a CycloneDX SBOM and scans
 dependencies for known vulnerabilities with Grype. The workflow supports
@@ -266,37 +150,20 @@ to the notification email. The timestamp of the last successfully notified
 event is stored as a Dependency-Track project property to prevent duplicate
 notifications.
 
-You can use the workflow for a Docker-based project e.g. like this:
+You can use the workflow for a Docker-based project e.g. like this: [templates/workflows/sbom-vulnerability-scan.yml](https://github.com/mundialis/github-templates/blob/main/templates/workflows/sbom-vulnerability-scan.yml).
 
+To add manual trigger of the job, add it to `on` section:
 ```yaml
-name: SBOM Vulnerability Scan
-
 on:
-  push:
-    branches: [ "main" ]
-
-  schedule:
-    # Check every Monday at 04:36
-    - cron: "36 04 * * 1"
-
-  release:
-    types: [published]
-
   workflow_dispatch:
+```
 
-jobs:
-  sbom-scan:
-    permissions:
-      contents: write
-      security-events: write
-      actions: read
-
-    uses: mundialis/github-workflows/.github/workflows/sbom-vulnerability-scan.yml@main
-
+The `with` section differs, depending on docker usage:
+```yaml
     with:
       dockerfile: docker/actinia-core-alpine/Dockerfile
       fail-build: false
-      
+
       dependency-track: true
       dependency-track-url: ${{ vars.DEPENDENCY_TRACK_API_URL }}
       dependency-track-project-name: ${{ github.event.repository.name }}-container
@@ -305,26 +172,24 @@ jobs:
       csaf-publisher-namespace: ${{ vars.CSAF_PUBLISHER_NAMESPACE }}
       email-notification: true
       email-address: ${{ vars.CYBERSECURITY_EMAIL }}
-
-    secrets:
-      dependency-track-api-key: ${{ secrets.DEPENDENCY_TRACK_API_KEY }}
-      smtp-password: ${{ secrets.CYBERSECURITY_EMAIL_APP_PASSWORD }}
 ```
-For a Python project using `pyproject.toml` or `requirements.txt`, the `with` section can look like this (Note: all other blocks e.g. `secrets` as above):
+For a Python project using `pyproject.toml` or `requirements.txt`,
+the `with` section can look like this:
+(mind difference of `dependency-track-project-name`!)
 
 ```yaml
-with:
-  pyproject: pyproject.toml
-  fail-build: false
-  
-  dependency-track: true
-  dependency-track-url: ${{ vars.DEPENDENCY_TRACK_API_URL }}
-  dependency-track-project-name: ${{ github.event.repository.name }}-application
-  dependency-track-project-version: ${{ github.ref_name }}
-  csaf-publisher-name: ${{ vars.CSAF_PUBLISHER_NAME }}
-  csaf-publisher-namespace: ${{ vars.CSAF_PUBLISHER_NAMESPACE }}
-  email-notification: true
-  email-address: ${{ vars.CYBERSECURITY_EMAIL }}
+    with:
+      pyproject: pyproject.toml
+      fail-build: false
+
+      dependency-track: true
+      dependency-track-url: ${{ vars.DEPENDENCY_TRACK_API_URL }}
+      dependency-track-project-name: ${{ github.event.repository.name }}-application
+      dependency-track-project-version: ${{ github.ref_name }}
+      csaf-publisher-name: ${{ vars.CSAF_PUBLISHER_NAME }}
+      csaf-publisher-namespace: ${{ vars.CSAF_PUBLISHER_NAMESPACE }}
+      email-notification: true
+      email-address: ${{ vars.CYBERSECURITY_EMAIL }}
 ```
 For a repository containing Jupyter notebooks, the `with` section can look like this:
 
@@ -436,24 +301,15 @@ uploaded as a workflow artifact. When email notifications are enabled and a
 relevant Dependency-Track event is detected, the validated CSAF document is
 attached to the notification email.
 
-## Generate Third-Party-License list on release
+### Generate Third-Party-License list on release
 
 The workflow generates a json file with third-party-licenses as release asset.
 The workflow can be used with a `Dockerfile`, a `requirements.txt` file, or a `pyproject.toml` file.
 
-You can use it e.g. like this:
+You can use it e.g. like this: [templates/workflows/third-party-licenses.yml](https://github.com/mundialis/github-templates/blob/main/templates/workflows/third-party-licenses.yml)
+
+with `with` section e.g. like this:
 ```yaml
-name: Generate Third-Party Licenses
-
-on:
-  release:
-    types: [published]
-
-jobs:
-  generate-third-party-licenses:
-    permissions:
-      contents: write
-    uses: mundialis/github-workflows/.github/workflows/third-party-licenses.yml@main
     with:
       # dockerfile: docker/actinia-core-alpine/Dockerfile
       requirements: requirements.txt
@@ -473,31 +329,31 @@ the system version of GDAL is used.
 
 The workflow contains two jobs:
 1. `generate`: The generation of the THIRD_PARTY_LICENSES.json file
-2. `license-scan`: A scan of the file where warnings will be given when a
-license contains:
-  * "unknown": this should be fixed if possible, you can use following commands
-  to update the THIRD_PARTY_LICENSES.json
-    ```bash
-    # list all releases
-    gh release list
-    VERSION="0.0.0"
-    # view assets from release
-    gh release view ${VERSION}
-    # download assets
-    gh release download ${VERSION}
-    # TODO adjust THIRD_PARTY_LICENSES.json
-    # delete old THIRD_PARTY_LICENSES.json from release
-    gh release delete-asset ${VERSION} THIRD_PARTY_LICENSES.json
-    # upload adjusted THIRD_PARTY_LICENSES.json to release
-    gh release upload ${VERSION} THIRD_PARTY_LICENSES.json
-    ```
-  * OR "GLP/AGPL/LPGL": these versions need to be checked for
-  compability with the other licenses, see:
-    * [Wiki licenses overview](https://en.wikipedia.org/wiki/Comparison_of_free_and_open-source_software_licenses#Approvals)
-    * [compatibility-checker](https://joinup.ec.europa.eu/collection/eupl/solution/joinup-licensing-assistant/jla-compatibility-checker)
+2. `license-scan`: A scan of the file where warnings will be given when a license contains:
+* "unknown": this should be fixed if possible, you can use following commands
+to update the THIRD_PARTY_LICENSES.json
+  ```bash
+  # list all releases
+  gh release list
+  VERSION="0.0.0"
+  # view assets from release
+  gh release view ${VERSION}
+  # download assets
+  gh release download ${VERSION}
+  # TODO adjust THIRD_PARTY_LICENSES.json
+  # delete old THIRD_PARTY_LICENSES.json from release
+  gh release delete-asset ${VERSION} THIRD_PARTY_LICENSES.json
+  # upload adjusted THIRD_PARTY_LICENSES.json to release
+  gh release upload ${VERSION} THIRD_PARTY_LICENSES.json
+  ```
+* OR "GLP/AGPL/LPGL": these versions need to be checked for
+compability with the other licenses, see:
+  * [Wiki licenses overview](https://en.wikipedia.org/wiki/Comparison_of_free_and_open-source_software_licenses#Approvals)
+  * [compatibility-checker](https://joinup.ec.europa.eu/collection/eupl/solution/joinup-licensing-assistant/jla-compatibility-checker)
 
-# pre-commit
-## Python Linting
+
+## Pre-commit
+### Python Linting
 
 The python3 linting pre-commit hook uses `black`, `flake8`, `pylint`
 and `ruff` to check the code quality.
@@ -507,19 +363,17 @@ You can use it by adding a `.pre-commit-config.yml` file to the repo containing 
 ```yaml
 repos:
 -   repo: https://github.com/mundialis/github-workflows
-    rev: 1.4.0
+    rev: 1.6.0
     hooks:
     -   id: linting
 ```
 
 **Note**: Might need to adapt/update the release tag of repo within `pre-commit-config.yml`
 
-An extended example can be found at [.pre-commit-example-config.yml](.pre-commit-example-config.yml)
-
 It might take a while initially because the Dockerfile is build, after that cache is used.
 To enable pre-commit, run
 
-```
+```bash
 pip install pre-commit
 pre-commit install
 ```
@@ -528,7 +382,7 @@ Then the code is linted before every commit.
 
 To test the hooks without commits, you can run
 
-```
+```bash
 pre-commit run -a
 ```
 
@@ -557,7 +411,7 @@ able to lint locally, they are kept and it makes sense to add them to the `.giti
 So if .pylintrc and .pylintrc_allowed_to_fail already exist, do nothing, else add them to
 `.gitignore`. Also add some temporary config files for ruff to `.gitignore` like so:
 
-```
+```gitignore
 .pylintrc
 .pylintrc_allowed_to_fail
 ruff-github-workflows.toml
@@ -580,7 +434,7 @@ It is also recommended to add a `renovate.json` config with pre-commit enabled t
 }
 ```
 
-### Development
+#### Development
 
 To develop the pre-commit hook locally, cd into a code repository where you want to use it and run
 
@@ -594,7 +448,7 @@ If you want to start a container to debug the executed file, check last build do
 docker run --rm -it --entrypoint sh -v $PWD:/src:rw,Z pre-commit-33a9cd78e77e8963da808aa71baf0b54
 ```
 
-## Local linting
+### Local linting
 
 
 For quick local linting with the same flags as the linters use in the workflow and pre-commit,
