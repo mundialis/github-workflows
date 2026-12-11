@@ -16,7 +16,7 @@ See https://black.readthedocs.io/en/stable/guides/using_black_with_other_tools.h
 - Note: if certain line should be skipped for linting (cause black linting is not wanted): add `  # fmt: skip` to relevant line in code.
 
 ## pylint
-There are two different configs - one which must be followed and one which is 
+There are two different configs - one which must be followed and one which is
 more strict but allowed to fail. Both are contained in this repository and used
 also by other repositories for the reusable linting workflow. If that works, you
 do not have to do anything. If you need more specific adjustments, copy them
@@ -106,7 +106,6 @@ docker run \
   -e VALIDATE_GITHUB_ACTIONS=true \
   -e VALIDATE_HTML=true \
   -e VALIDATE_JAVASCRIPT_ES=true \
-  -e VALIDATE_JAVASCRIPT_STANDARD=true \
   -e VALIDATE_JSON=true \
   -e VALIDATE_MARKDOWN=true \
   -e VALIDATE_POWERSHELL=true \
